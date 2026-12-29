@@ -1,0 +1,99 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "60d7bc49-8154-ab0b-405b-6516def57ba9",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "sessionTag": "daily311"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Bronze incremental",
+        "description": "Downloads new and changed 311 requests since the last watermark. Saves raw JSON to Bronze.",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "dd7f1632-be39-a42b-4259-94fd0ed7a48f",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "sessionTag": "daily311"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Silver",
+        "description": "Cleans all Bronze data, removes duplicates, and MERGEs into silver_311_requests.",
+        "dependsOn": [
+          {
+            "activity": "Bronze incremental",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "6e13008d-912a-87e8-46bc-d721eb9882d1",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "sessionTag": "daily311"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Quality gate",
+        "description": "Runs 9 data quality checks and logs them to dq_results. Fails the pipeline if any FAIL check breaks, so Gold is not built.",
+        "dependsOn": [
+          {
+            "activity": "Silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "7d1fd119-6e8f-9827-4ddb-7e32ff423b47",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "sessionTag": "daily311"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Gold",
+        "description": "Rebuilds the star schema (fact_requests + 5 dims) for Power BI and verifies all links",
+        "dependsOn": [
+          {
+            "activity": "Quality gate",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
