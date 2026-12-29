@@ -1,0 +1,294 @@
+table fact_requests
+	lineageTag: cfd74336-da87-4deb-a31b-9581ce081aa7
+	sourceLineageTag: [dbo].[fact_requests]
+
+	measure 'Total Requests' = COUNTROWS(fact_requests)
+		formatString: #,0
+		lineageTag: 9cade7cc-ef04-4bd6-87f9-b8c2767cc58e
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Open Requests' = CALCULATE([Total Requests], dim_status[is_open] = TRUE())
+		formatString: #,0
+		lineageTag: 68cf88fb-7b32-4db8-9f26-8e88c8d8843f
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Closed Requests' = CALCULATE([Total Requests], dim_status[status_group] = "Closed")
+		formatString: #,0
+		lineageTag: 23fed2df-2b36-4fc4-b1ed-4bd8f0b18961
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Median Days to Close' = MEDIAN(fact_requests[resolution_days])
+		formatString: 0.0
+		lineageTag: 417a1049-9b48-4213-ba1b-e1e106decc8c
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Avg Days to Close' = AVERAGE(fact_requests[resolution_days])
+		formatString: 0.0
+		lineageTag: 2da4d69d-c654-4221-9156-a52694a7f2ef
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Slow Requests' = CALCULATE([Closed Requests], fact_requests[resolution_days] > 30)
+		formatString: #,0
+		lineageTag: c2d584c7-d2e3-439f-a750-f9f1111a1561
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure '% Closed Within 7 Days' =
+			
+			DIVIDE(
+			    CALCULATE([Closed Requests], fact_requests[resolution_days] <= 7),
+			    [Closed Requests]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 88233033-af75-4cfb-a324-02b937a901c3
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Avg Days Open' =
+			
+			CALCULATE(
+			    AVERAGEX(
+			        fact_requests,
+			        DATEDIFF(RELATED(dim_date[date]), TODAY(), DAY)
+			    ),
+			    dim_status[is_open] = TRUE()
+			)
+		formatString: 0.0
+		lineageTag: 4136fcf5-784f-4f97-aeed-8951471a0867
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Data Last Updated' = MAX(fact_requests[_gold_loaded_utc])
+		formatString: General Date
+		lineageTag: b00d4d3f-5304-49f1-93a2-35443a7bda58
+
+		changedProperty = Name
+
+	measure 'Closed by Close Date' =
+			
+			CALCULATE(
+			    [Closed Requests],
+			    USERELATIONSHIP(fact_requests[closed_date_key], dim_date[date_key])
+			)
+		formatString: #,0
+		lineageTag: 0287fa18-b521-4f8b-a915-aa7b35732dae
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	column service_request_id
+		dataType: string
+		lineageTag: a7dceb94-4abb-4379-b065-e1611035a687
+		sourceLineageTag: service_request_id
+		summarizeBy: none
+		sourceColumn: service_request_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column requested_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d6723e75-c513-46b4-b8a0-91cb9c4314a6
+		sourceLineageTag: requested_date_key
+		summarizeBy: none
+		sourceColumn: requested_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bf1d9c5e-be8b-4697-9f8b-32ce72ff2949
+		sourceLineageTag: updated_date_key
+		summarizeBy: sum
+		sourceColumn: updated_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8bf3b52-b3cd-4b26-a3e7-d9d7c5b2b78a
+		sourceLineageTag: closed_date_key
+		summarizeBy: sum
+		sourceColumn: closed_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3647c7d3-e41f-45a9-adea-fc65dd3b25ac
+		sourceLineageTag: service_key
+		summarizeBy: none
+		sourceColumn: service_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column community_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2aeaef7a-28d6-45c5-ae1d-ed4d23e4d1fb
+		sourceLineageTag: community_key
+		summarizeBy: none
+		sourceColumn: community_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dfe30381-842c-4a7d-9c88-5732ac4f3170
+		sourceLineageTag: status_key
+		summarizeBy: none
+		sourceColumn: status_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4019a26d-3096-4c05-a2a0-75be2e867f66
+		sourceLineageTag: source_key
+		summarizeBy: none
+		sourceColumn: source_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_days
+		dataType: int64
+		formatString: 0
+		lineageTag: e7227b1b-9a95-4c97-8ef6-196dfec444fc
+		sourceLineageTag: resolution_days
+		summarizeBy: sum
+		sourceColumn: resolution_days
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_duplicate_report
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6849579d-f856-4b89-b3e7-dc8113362223
+		sourceLineageTag: is_duplicate_report
+		summarizeBy: none
+		sourceColumn: is_duplicate_report
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_date_conflict
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ff829910-60e0-4184-9abc-3bbdfa3d5123
+		sourceLineageTag: status_date_conflict
+		summarizeBy: none
+		sourceColumn: status_date_conflict
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 8deb1220-1ac1-4a4c-8355-1ac9dd67a2bc
+		sourceLineageTag: latitude
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		changedProperty = DataCategory
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 5eaf50aa-a320-44e3-aea3-bd8c6d0fc0c8
+		sourceLineageTag: longitude
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		changedProperty = IsHidden
+
+		changedProperty = SummarizeBy
+
+		changedProperty = DataCategory
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _gold_loaded_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8f3f259a-72f4-43df-8d60-3e8fefb69cea
+		sourceLineageTag: _gold_loaded_utc
+		summarizeBy: none
+		sourceColumn: _gold_loaded_utc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_requests = entity
+		mode: directLake
+		source
+			entityName: fact_requests
+			expressionSource: 'DirectLake - lh_311'
+
+	changedProperty = IsHidden
+

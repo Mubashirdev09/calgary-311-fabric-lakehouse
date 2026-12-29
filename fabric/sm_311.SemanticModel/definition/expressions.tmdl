@@ -1,0 +1,11 @@
+expression 'DirectLake - lh_311' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/093b6ca9-b4d7-4291-8184-5cad2bb50963/613e7a13-365f-42b0-ae1a-a64a13e7d28b", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: d7d1bc7e-5420-46d4-acac-d3de48854095
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[silver_311_requests]"}},"objectType":"Table"},{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[etl_watermark]"}},"objectType":"Table"},{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[etl_load_log]"}},"objectType":"Table"}]
+

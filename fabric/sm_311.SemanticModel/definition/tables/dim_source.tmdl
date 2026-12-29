@@ -1,0 +1,32 @@
+table dim_source
+	lineageTag: d61760e2-f433-41f4-a1e9-01a328686def
+	sourceLineageTag: [dbo].[dim_source]
+
+	column source_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c7e12b67-bc44-4925-86dd-d072c101238f
+		sourceLineageTag: source_key
+		summarizeBy: none
+		sourceColumn: source_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: a25590dd-6c5a-4e3f-bcd4-2d87d0795a5e
+		sourceLineageTag: source
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_source = entity
+		mode: directLake
+		source
+			entityName: dim_source
+			expressionSource: 'DirectLake - lh_311'
+

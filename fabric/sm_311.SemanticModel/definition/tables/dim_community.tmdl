@@ -1,0 +1,41 @@
+table dim_community
+	lineageTag: a2abe313-0f4d-4fa2-92ec-2cd66d697e62
+	sourceLineageTag: [dbo].[dim_community]
+
+	column community_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0f166a6c-b841-47b6-8e6d-b73a2c860ca6
+		sourceLineageTag: community_key
+		summarizeBy: none
+		sourceColumn: community_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column comm_code
+		dataType: string
+		lineageTag: e521dd03-d57e-4eb7-866c-40babc4fa86e
+		sourceLineageTag: comm_code
+		summarizeBy: none
+		sourceColumn: comm_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column comm_name
+		dataType: string
+		lineageTag: 70626670-67ae-41e2-949c-6603fd62e3e7
+		sourceLineageTag: comm_name
+		summarizeBy: none
+		sourceColumn: comm_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_community = entity
+		mode: directLake
+		source
+			entityName: dim_community
+			expressionSource: 'DirectLake - lh_311'
+

@@ -1,0 +1,69 @@
+table dq_results
+	lineageTag: 4efc70a2-206b-401d-ab60-b07b841a371d
+	sourceLineageTag: [dbo].[dq_results]
+
+	column run_utc
+		dataType: string
+		lineageTag: ada61695-1b54-46d3-a503-0eee02c8214e
+		sourceLineageTag: run_utc
+		summarizeBy: none
+		sourceColumn: run_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column check_name
+		dataType: string
+		lineageTag: bfe637e8-0af4-4cd2-86d4-cbb0709e1b85
+		sourceLineageTag: check_name
+		summarizeBy: none
+		sourceColumn: check_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: da57cdae-074b-4440-a549-1163c894fcdf
+		sourceLineageTag: severity
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_value
+		dataType: double
+		lineageTag: 495a7b9f-6074-4781-9718-86e5656650f1
+		sourceLineageTag: metric_value
+		summarizeBy: none
+		sourceColumn: metric_value
+
+		changedProperty = SummarizeBy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rule
+		dataType: string
+		lineageTag: 43a96c14-a2ff-41a4-82e7-3cefc4021a28
+		sourceLineageTag: rule
+		summarizeBy: none
+		sourceColumn: rule
+
+		annotation SummarizationSetBy = Automatic
+
+	column passed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d1cb14ec-64ef-4c68-8893-f13a9f9124b1
+		sourceLineageTag: passed
+		summarizeBy: none
+		sourceColumn: passed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dq_results = entity
+		mode: directLake
+		source
+			entityName: dq_results
+			expressionSource: 'DirectLake - lh_311'
+

@@ -1,0 +1,50 @@
+table dim_service
+	lineageTag: 1d148350-250b-448e-b814-ff3832c9263d
+	sourceLineageTag: [dbo].[dim_service]
+
+	column service_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9235d725-3e6a-4db3-b7f1-30fb9d14a0ad
+		sourceLineageTag: service_key
+		summarizeBy: none
+		sourceColumn: service_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_name
+		dataType: string
+		lineageTag: 9ca34359-f788-4881-9fca-83762a4eac55
+		sourceLineageTag: service_name
+		summarizeBy: none
+		sourceColumn: service_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_category
+		dataType: string
+		lineageTag: 042140db-29de-43ca-a66a-c358e49be893
+		sourceLineageTag: service_category
+		summarizeBy: none
+		sourceColumn: service_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column agency_responsible
+		dataType: string
+		lineageTag: 31b7a57c-770a-4e91-892c-9bcd931931ce
+		sourceLineageTag: agency_responsible
+		summarizeBy: none
+		sourceColumn: agency_responsible
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_service = entity
+		mode: directLake
+		source
+			entityName: dim_service
+			expressionSource: 'DirectLake - lh_311'
+

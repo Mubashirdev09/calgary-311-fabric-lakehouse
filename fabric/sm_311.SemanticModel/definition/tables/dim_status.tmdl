@@ -1,0 +1,51 @@
+table dim_status
+	lineageTag: 8c8f92cc-8417-461f-81a5-895c1d2f3fec
+	sourceLineageTag: [dbo].[dim_status]
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 85873d64-90ea-4a8f-879e-184cd1684b2b
+		sourceLineageTag: status_key
+		summarizeBy: none
+		sourceColumn: status_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_description
+		dataType: string
+		lineageTag: 6ceac9b9-a280-4965-bbbf-cc71904e9bef
+		sourceLineageTag: status_description
+		summarizeBy: none
+		sourceColumn: status_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_group
+		dataType: string
+		lineageTag: f2170d2f-1ba4-4e10-81a0-90d9b663a4ee
+		sourceLineageTag: status_group
+		summarizeBy: none
+		sourceColumn: status_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1796fd49-4311-4c8e-aab5-cddcf8a3bbd9
+		sourceLineageTag: is_open
+		summarizeBy: none
+		sourceColumn: is_open
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_status = entity
+		mode: directLake
+		source
+			entityName: dim_status
+			expressionSource: 'DirectLake - lh_311'
+

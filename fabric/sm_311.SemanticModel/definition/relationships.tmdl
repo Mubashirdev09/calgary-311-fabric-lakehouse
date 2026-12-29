@@ -1,0 +1,29 @@
+relationship 42affe0e-e069-7a9b-47e6-0476e3041610
+	relyOnReferentialIntegrity
+	fromColumn: fact_requests.service_key
+	toColumn: dim_service.service_key
+
+relationship a47fcbe8-d0c2-6492-b78f-f73bf6886bfe
+	relyOnReferentialIntegrity
+	fromColumn: fact_requests.community_key
+	toColumn: dim_community.community_key
+
+relationship b0121eae-eca5-bf5c-74fe-ade06a97202d
+	relyOnReferentialIntegrity
+	fromColumn: fact_requests.status_key
+	toColumn: dim_status.status_key
+
+relationship b3c9bf5d-e712-1f92-47a8-de6a6d6d2ab5
+	relyOnReferentialIntegrity
+	fromColumn: fact_requests.source_key
+	toColumn: dim_source.source_key
+
+relationship cbfb8156-d2c4-d799-6bab-aa40243b2946
+	fromColumn: fact_requests.requested_date_key
+	toColumn: dim_date.date_key
+
+relationship ecb43feb-382b-7231-5bc4-da199644d34a
+	isActive: false
+	fromColumn: fact_requests.closed_date_key
+	toColumn: dim_date.date_key
+
