@@ -31,6 +31,7 @@ table dq_results
 
 	column metric_value
 		dataType: double
+		formatString: #,0
 		lineageTag: 495a7b9f-6074-4781-9718-86e5656650f1
 		sourceLineageTag: metric_value
 		summarizeBy: none
@@ -38,9 +39,9 @@ table dq_results
 
 		changedProperty = SummarizeBy
 
-		annotation SummarizationSetBy = User
+		changedProperty = FormatString
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation SummarizationSetBy = User
 
 	column rule
 		dataType: string

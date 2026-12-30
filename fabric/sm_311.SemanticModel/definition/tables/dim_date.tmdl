@@ -19,11 +19,13 @@ table dim_date
 	column date
 		dataType: dateTime
 		isKey
-		formatString: General Date
+		formatString: Short Date
 		lineageTag: 026ac299-df35-415c-80bc-cc432e8f6ccc
 		sourceLineageTag: date
 		summarizeBy: none
 		sourceColumn: date
+
+		changedProperty = FormatString
 
 		annotation SummarizationSetBy = Automatic
 

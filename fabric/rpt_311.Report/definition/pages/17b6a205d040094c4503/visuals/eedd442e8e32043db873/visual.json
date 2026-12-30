@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.17.0/schema.json",
+  "name": "eedd442e8e32043db873",
+  "position": {
+    "x": 286.56205420827393,
+    "y": 868.9300998573467,
+    "z": 7003,
+    "height": 198.74465049928673,
+    "width": 1363.4807417974323,
+    "tabOrder": 7003
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How this report updates: every day at 7 AM → download new requests from the City → clean and remove duplicates → 9 quality checks → rebuild the report tables. If a FAIL check breaks, the last step is skipped.",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "24pt"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

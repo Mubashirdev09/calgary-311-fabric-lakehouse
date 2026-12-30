@@ -2,14 +2,6 @@ table fact_requests
 	lineageTag: cfd74336-da87-4deb-a31b-9581ce081aa7
 	sourceLineageTag: [dbo].[fact_requests]
 
-	measure 'Total Requests' = COUNTROWS(fact_requests)
-		formatString: #,0
-		lineageTag: 9cade7cc-ef04-4bd6-87f9-b8c2767cc58e
-
-		changedProperty = Name
-
-		changedProperty = FormatString
-
 	measure 'Open Requests' = CALCULATE([Total Requests], dim_status[is_open] = TRUE())
 		formatString: #,0
 		lineageTag: 68cf88fb-7b32-4db8-9f26-8e88c8d8843f
@@ -17,6 +9,8 @@ table fact_requests
 		changedProperty = Name
 
 		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isCustom":true}
 
 	measure 'Closed Requests' = CALCULATE([Total Requests], dim_status[status_group] = "Closed")
 		formatString: #,0
@@ -27,20 +21,24 @@ table fact_requests
 		changedProperty = FormatString
 
 	measure 'Median Days to Close' = MEDIAN(fact_requests[resolution_days])
-		formatString: 0.0
+		formatString: 0
 		lineageTag: 417a1049-9b48-4213-ba1b-e1e106decc8c
 
 		changedProperty = Name
 
 		changedProperty = FormatString
 
+		annotation PBI_FormatHint = {"isCustom":true}
+
 	measure 'Avg Days to Close' = AVERAGE(fact_requests[resolution_days])
-		formatString: 0.0
+		formatString: 0
 		lineageTag: 2da4d69d-c654-4221-9156-a52694a7f2ef
 
 		changedProperty = Name
 
 		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isDecimal":true}
 
 	measure 'Slow Requests' = CALCULATE([Closed Requests], fact_requests[resolution_days] > 30)
 		formatString: #,0
@@ -72,14 +70,16 @@ table fact_requests
 			    ),
 			    dim_status[is_open] = TRUE()
 			)
-		formatString: 0.0
+		formatString: 0
 		lineageTag: 4136fcf5-784f-4f97-aeed-8951471a0867
 
 		changedProperty = Name
 
 		changedProperty = FormatString
 
-	measure 'Data Last Updated' = MAX(fact_requests[_gold_loaded_utc])
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Data Last Updated' = MAX(fact_requests[_gold_loaded_utc]) - TIME(5, 0, 0)
 		formatString: General Date
 		lineageTag: b00d4d3f-5304-49f1-93a2-35443a7bda58
 
@@ -97,6 +97,124 @@ table fact_requests
 		changedProperty = Name
 
 		changedProperty = FormatString
+
+	measure 'Total Requests' = COUNTROWS(fact_requests)
+		formatString: #,0
+		lineageTag: cefe5598-b8b6-418d-89bc-781b8fdb862e
+
+		changedProperty = Name
+
+		changedProperty = FormatString
+
+	measure 'Total Requests (label)' = FORMAT([Total Requests], "#,0")
+		lineageTag: 5768a3bf-4dba-45a1-93ce-b2274cad2745
+
+		changedProperty = Name
+
+	measure 'Open Requests (label)' = FORMAT([Open Requests], "#,0")
+		lineageTag: bd039266-0804-49e1-9b4b-41d5d5553da2
+
+		changedProperty = Name
+
+	measure 'Median Days (label)' = FORMAT([Median Days to Close], "0")
+		lineageTag: 6e38db6a-9c0b-4a6e-8dc9-f3e50a66fabb
+
+		changedProperty = Name
+
+	measure 'Peak Month Color' =
+			
+			VAR CurrentValue = [Total Requests]
+			VAR MaxValue =
+			    MAXX(
+			        ALLSELECTED(dim_date[month_short], dim_date[month_num]),
+			        [Total Requests]
+			    )
+			RETURN
+			    IF(CurrentValue = MaxValue, "#185FA5", "#B5D4F4")
+		lineageTag: ad22fa7d-27d5-4390-b496-18c08664ba3e
+
+		changedProperty = Name
+
+	measure 'Gap Highlight Color' =
+			
+			VAR CurrentGap = [Avg Days to Close] - [Median Days to Close]
+			VAR MaxGap =
+			    MAXX(
+			        ALLSELECTED(dim_service[agency_responsible]),
+			        [Avg Days to Close] - [Median Days to Close]
+			    )
+			RETURN
+			    IF(CurrentGap = MaxGap, "#D85A30", "#B5D4F4")
+		lineageTag: 59627070-7a9b-435b-bb87-779d047a218e
+
+		changedProperty = Name
+
+	measure 'Open Over 1 Year' = CALCULATE([Open Requests], dim_date[date] < TODAY() - 365)
+		formatString: 0
+		lineageTag: c7755ffc-d5d4-42f3-aea6-d6aae3588798
+
+		changedProperty = Name
+
+	measure 'Backlog Highlight Color' =
+			
+			VAR CurrentValue = [Open Requests]
+			VAR MaxValue = MAXX(ALLSELECTED(dim_service[agency_responsible]), [Open Requests])
+			RETURN IF(CurrentValue = MaxValue, "#D85A30", "#B5D4F4")
+		lineageTag: 1b83481e-8131-425c-9629-da2d6f5a749a
+
+		changedProperty = Name
+
+	measure 'Open Over 1 Year (label)' = FORMAT([Open Over 1 Year], "#,0")
+		lineageTag: 89c57c3a-aa3a-4363-bff3-41bef8101258
+
+		changedProperty = Name
+
+	measure 'No Location Requests (label)' = FORMAT(CALCULATE([Total Requests], dim_community[comm_name] = "No location"), "#,0")
+		lineageTag: 86e165c9-752a-4cfa-a51e-82e583741402
+
+		changedProperty = Name
+
+	measure 'Busiest Community' =
+			
+			VAR TopOne =
+			    TOPN(
+			        1,
+			        FILTER(VALUES(dim_community[comm_name]), dim_community[comm_name] <> "No location"),
+			        [Total Requests], DESC
+			    )
+			RETURN CONCATENATEX(TopOne, dim_community[comm_name], ", ")
+		lineageTag: bfad307e-20a5-4bf2-ba08-60616c406cdc
+
+		changedProperty = Name
+
+	measure 'Neighbourhood Title' = [Busiest Community] & " gets the most requests of any neighbourhood"
+		lineageTag: cd32785f-1205-4828-ae38-bc4e665b9ba7
+
+		changedProperty = Name
+
+	measure 'Checks Passed Label' =
+			
+			VAR LatestRun = TOPN(1, VALUES(dq_results[run_utc]), dq_results[run_utc], DESC)
+			VAR Passed = CALCULATE(COUNTROWS(dq_results), LatestRun, dq_results[passed] = TRUE())
+			VAR Total = CALCULATE(COUNTROWS(dq_results), LatestRun)
+			RETURN Passed & " of " & Total & " passed"
+		lineageTag: 5f329954-fe4a-42c8-89ac-85d7333d800f
+
+		changedProperty = Name
+
+	measure 'Is Latest Run' =
+			
+			VAR LatestRun = TOPN(1, ALL(dq_results[run_utc]), dq_results[run_utc], DESC)
+			RETURN IF(SELECTEDVALUE(dq_results[run_utc]) IN LatestRun, 1, 0)
+		formatString: 0
+		lineageTag: fc06b128-5ee8-4313-b610-68b2b0e627e1
+
+		changedProperty = Name
+
+	measure 'Passed Color' = IF(SELECTEDVALUE(dq_results[passed]) = FALSE(), "#F5C4B3", BLANK())
+		lineageTag: de4dc2b7-23d5-47ee-96f5-a1cf99853ca3
+
+		changedProperty = Name
 
 	column service_request_id
 		dataType: string

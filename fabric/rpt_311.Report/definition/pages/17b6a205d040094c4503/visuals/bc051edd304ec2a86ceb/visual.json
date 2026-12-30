@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.17.0/schema.json",
+  "name": "bc051edd304ec2a86ceb",
+  "position": {
+    "x": 0,
+    "y": 268.07417974322397,
+    "z": 7000,
+    "height": 73.951497860199723,
+    "width": 1899.6291012838803,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": " Every morning at 7 AM, 9 checks run before this report updates. If a serious check fails, the update stops and yesterday's numbers stay.",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "18pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
