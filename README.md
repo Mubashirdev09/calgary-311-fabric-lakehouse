@@ -2,7 +2,7 @@
 
 An **automatic data pipeline and Power BI report** built on **Microsoft Fabric**, using real public 311 data from the City of Calgary. Every morning at 7 AM, it collects new and changed requests, cleans them, checks their quality, and updates a 5-page report, with nobody touching it.
 
-> **Status:** Steps 1 to 8 are done. The pipeline has been running by itself every morning since Dec 29, 2026, and the platform is promoted from a Dev to a Prod workspace with a deployment pipeline. Automatic checks on every commit (CI) are next.
+> **Status:** Complete. The pipeline has run by itself every morning since Dec 29, 2026, every push is checked automatically (CI), and the platform is promoted from Dev to Prod with a deployment pipeline (CD).
 
 ---
 
@@ -37,7 +37,7 @@ Power BI report (5 pages), always up to date
 4. **The busiest area is shifting.** Across all years, Downtown Commercial Core has the most requests, but **Beltline** has been the busiest in 2025 and 2026.
 5. **Some information is missing.** About **7 in 10** requests don't record how they came in (phone, app, web), and about **7%** aren't tied to any place (like lost property or program sign-ups).
 
-**Tools:** Microsoft Fabric (Lakehouse, Notebooks, Data Pipeline, Direct Lake, Deployment Pipelines), PySpark, Delta Lake, DAX, Power BI, Git (Azure DevOps and GitHub).
+**Tools:** Microsoft Fabric (Lakehouse, Notebooks, Data Pipeline, Direct Lake, Deployment Pipelines), PySpark, Delta Lake, DAX, Power BI, Git (Azure DevOps and GitHub), GitHub Actions.
 
 ### Screenshots
 
@@ -94,7 +94,7 @@ All the data is in one lakehouse, `lh_311`. The layers are separated by name:
 | 6 | Pipeline: run everything automatically every day | ✅ Done |
 | 7 | Power BI report | ✅ Done |
 | 8 | Dev to Prod deployment pipeline, copy on GitHub | ✅ Done |
-| 9 | Automatic checks on every commit (CI) | ⏳ Next |
+| 9 | Automatic checks on every push (CI) | ✅ Done |
 
 ---
 
@@ -393,6 +393,40 @@ The whole Azure DevOps history (every commit since day one), plus this README, t
 
 ---
 
+## Step 9: Automatic checks on every push (CI) ✅
+
+Workflow: `.github/workflows/ci.yml` (GitHub Actions)
+
+Every time code is pushed, a robot checks it automatically, before anything is promoted to Prod. Nobody has to press a button.
+
+| # | Check | Why it matters |
+|---|---|---|
+| 1 | **No secrets anywhere in the history** (gitleaks) | catches an accidentally pasted API token, in every commit since day one |
+| 2 | **Notebook code has no syntax errors** (ruff) | a typo is caught before it breaks the 7 AM run |
+| 3 | **All Fabric JSON files are valid** | a broken pipeline or report definition can't be promoted |
+| 4 | **Every README image exists** | no broken pictures on the published page |
+
+### It caught a real problem on its first run
+| Run | Result |
+|---|---|
+| CI #1 | ❌ **failed**: the README pointed to a screenshot that hadn't been added yet. Checks 1 to 3 passed, including **no secrets found in the whole history** |
+| CI #2 | ✅ **passed** after adding the screenshot |
+
+### How CI and CD fit together
+```
+I change something in Dev and commit
+      ▼
+CI: the robot checks it automatically (secrets, code, files)
+      ▼ only if everything passes
+CD: I promote it to Prod with the deployment pipeline (a manual approval)
+```
+
+**Why CI runs on GitHub:** new Azure DevOps organisations don't get free pipeline runners straight away, while GitHub Actions is free for public projects. In a company, the same checks would run in Azure Pipelines, directly on the DevOps repository.
+
+**What CI does not check:** the data itself. That's the job of the quality gate (Step 4), which tests the data every morning.
+
+---
+
 ## Problems I solved along the way
 
 | Problem | What I did |
@@ -411,6 +445,7 @@ The whole Azure DevOps history (every commit since day one), plus this README, t
 | Power BI cards shortened big numbers to "2M" | Made separate text versions of the numbers just for cards |
 | Editing a measure by accident broke every measure built on it | Restored it, and learned that the formula bar always edits whatever is selected |
 | The deployment copied the 7 AM schedule into Prod | Checked every item after deploying, found it, and turned it off |
+| The first CI run failed on a missing screenshot | Added the image; the second run passed |
 
 ---
 
@@ -427,6 +462,7 @@ fabric/
  ├── pl_master_311.DataPipeline/         the daily pipeline
  ├── sm_311.SemanticModel/               relationships and measures
  └── rpt_311.Report/                     the 5-page report
+.github/workflows/ci.yml                 automatic checks on every push
 screenshots/                             images used in this README
 README.md
 ```
@@ -444,14 +480,16 @@ README.md
 - The layers are separated **by table name**. In a bigger project, I'd use separate schemas or lakehouses for Bronze, Silver and Gold
 - The "last updated" time is shifted 5 hours for Toronto winter time. It would need adjusting for daylight saving (March to November)
 - **Prod is promoted but not loaded with data**, to save trial capacity
-- There are **no automatic checks on each commit yet** (CI). That's the next step
+- CI runs when changes are pushed to GitHub. Fabric commits land in Azure DevOps first, so they're checked when synced to GitHub
 - The project runs on a **free Fabric trial**
 
 ---
 
-## Coming next
+## Possible next steps
 
-- **Step 9 (CI):** an Azure DevOps pipeline that runs automatically on every commit, scanning for secrets and checking the notebook code before anything is promoted to Prod
+- Load data into Prod, turn on its schedule, and run Dev only by hand
+- Read only the new Bronze folders in Silver, instead of everything
+- Run the CI checks in Azure Pipelines, directly on the DevOps repository
 
 ---
 
