@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 1. Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 2. Notebook code has no syntax errors
+        run: |
+          pip install ruff
+          ruff check fabric --select E9
+
+      - name: 3. All JSON files are valid
+        run: |
+          find fabric -name "*.json" -print0 | xargs -0 -n1 python -m json.tool > /dev/null
+          echo "All JSON files are valid"
+
+      - name: 4. Every README image exists
+        run: |
+          python - <<'EOF'
+          import re, pathlib, sys
+          text = pathlib.Path("README.md").read_text(encoding="utf-8")
+          images = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', text)
+          missing = [p for p in images if not pathlib.Path(p).exists()]
+          if missing:
+              print("Missing images:", missing)
+              sys.exit(1)
+          print(f"All {len(images)} README images found")
+          EOF
