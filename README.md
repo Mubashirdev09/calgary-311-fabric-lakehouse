@@ -2,7 +2,7 @@
 
 An **automatic data pipeline and Power BI report** built on **Microsoft Fabric**, using real public 311 data from the City of Calgary. Every morning at 7 AM, it collects new and changed requests, cleans them, checks their quality, and updates a 5-page report, with nobody touching it.
 
-> **Status:** Steps 1 to 7 are done. The pipeline has been running by itself every morning since Dec 29, 2026. Final step (moving to a "production" workspace) is in progress.
+> **Status:** Steps 1 to 8 are done. The pipeline has been running by itself every morning since Dec 29, 2026, and the platform is promoted from a Dev to a Prod workspace with a deployment pipeline. Automatic checks on every commit (CI) are next.
 
 ---
 
@@ -37,7 +37,7 @@ Power BI report (5 pages), always up to date
 4. **The busiest area is shifting.** Across all years, Downtown Commercial Core has the most requests, but **Beltline** has been the busiest in 2025 and 2026.
 5. **Some information is missing.** About **7 in 10** requests don't record how they came in (phone, app, web), and about **7%** aren't tied to any place (like lost property or program sign-ups).
 
-**Tools:** Microsoft Fabric (Lakehouse, Notebooks, Data Pipeline, Direct Lake), PySpark, Delta Lake, DAX, Power BI, Git (Azure DevOps).
+**Tools:** Microsoft Fabric (Lakehouse, Notebooks, Data Pipeline, Direct Lake, Deployment Pipelines), PySpark, Delta Lake, DAX, Power BI, Git (Azure DevOps and GitHub).
 
 ### Screenshots
 
@@ -53,6 +53,8 @@ Power BI report (5 pages), always up to date
 | **The pipeline's 7 AM run, started by the schedule** | **The code in Azure DevOps (Git)** |
 | ![Lakehouse](screenshots/09_lakehouse_medallion_layers.png) | ![Git](screenshots/10_workspace_git_synced.png) |
 | **Bronze, Silver and Gold in one lakehouse** | **Every item saved in Git** |
+| ![Deployment](screenshots/11_deployment_pipeline.png) | |
+| **Dev to Prod with a deployment pipeline** | |
 
 ---
 
@@ -91,7 +93,8 @@ All the data is in one lakehouse, `lh_311`. The layers are separated by name:
 | 5 | Gold: organise data for reports | ✅ Done |
 | 6 | Pipeline: run everything automatically every day | ✅ Done |
 | 7 | Power BI report | ✅ Done |
-| 8 | Move to a "production" workspace and publish | 🔨 In progress |
+| 8 | Dev to Prod deployment pipeline, copy on GitHub | ✅ Done |
+| 9 | Automatic checks on every commit (CI) | ⏳ Next |
 
 ---
 
@@ -344,6 +347,52 @@ Each page answers **one question**, and each chart title states **what the chart
 
 ---
 
+## Step 8: From Development to Production ✅
+
+Deployment pipeline: `dp_calgary_311`
+
+At a company, you never build in the place people use. It's like a restaurant: new recipes are tried in the **test kitchen** (Dev), and only proven ones go on the **menu** (Prod).
+
+```
+ws_311_dev (Development)  ──Deploy──▶  ws_311_prod (Production)
+ where I build and test                  what people would use
+ connected to Git                        no Git: changes only arrive through the pipeline
+```
+
+### What I did
+1. Created a second workspace, `ws_311_prod`, on the same Fabric trial
+2. Created a **deployment pipeline** with two stages: Development and Production
+3. Compared the stages (all 9 items were "only in Dev"), selected everything, and **deployed** with a release note: *"First release: full Calgary 311 platform from Dev"* (Dec 30, 2026)
+4. **Checked every connection in Prod** afterwards
+
+### What a deployment copies, and what it doesn't
+| Copied | Not copied |
+|---|---|
+| notebook code | the **data** (Prod's lakehouse starts empty) |
+| pipeline steps, arrows and retries | the **API token** (secrets are never deployed) |
+| semantic model relationships and measures | the Git connection (Prod has none, on purpose) |
+| report pages and visuals | |
+
+### Checking the connections in Prod
+A classic mistake is a "production" item that quietly still points to Dev. So after deploying I checked:
+
+| Item | Result |
+|---|---|
+| Notebooks | ✅ automatically re-attached to **Prod's** lakehouse |
+| Pipeline steps | ✅ call **Prod's** notebooks |
+| Semantic model | ✅ points to **Prod's** lakehouse (it shows warnings because that lakehouse is still empty, which proves it isn't reading Dev's data) |
+| Pipeline schedule | ⚠️ **the 7 AM schedule had been copied too**, so I **turned it off** in Prod. Running it on an empty lakehouse, without the token, would fail every morning and compete with Dev for Spark capacity |
+
+**Rule I followed:** a schedule should only exist where the data and secrets it needs exist. Right now, that's Dev.
+
+### Why Prod has no data yet
+Loading Prod would mean uploading the token and re-running the 2-million-row first download, which uses a lot of the free trial. The **structure** is fully promoted and verified. In a real setup, the next step would be to load Prod, turn its schedule on, and run Dev only by hand.
+
+### Copy on GitHub
+The whole Azure DevOps history (every commit since day one), plus this README, the screenshots and a PDF of the report, was pushed to my personal GitHub, so the project stays available even if the university account is closed.
+
+---
+
 ## Problems I solved along the way
 
 | Problem | What I did |
@@ -361,6 +410,7 @@ Each page answers **one question**, and each chart title states **what the chart
 | Pipeline steps failed with error 430 (no Spark capacity) | Added retries, then made the notebooks **share one Spark session** |
 | Power BI cards shortened big numbers to "2M" | Made separate text versions of the numbers just for cards |
 | Editing a measure by accident broke every measure built on it | Restored it, and learned that the formula bar always edits whatever is selected |
+| The deployment copied the 7 AM schedule into Prod | Checked every item after deploying, found it, and turned it off |
 
 ---
 
@@ -393,13 +443,15 @@ README.md
 - The pipeline runs under **my own account**. In a company, it would use a **service account** so it keeps working if a person leaves
 - The layers are separated **by table name**. In a bigger project, I'd use separate schemas or lakehouses for Bronze, Silver and Gold
 - The "last updated" time is shifted 5 hours for Toronto winter time. It would need adjusting for daylight saving (March to November)
+- **Prod is promoted but not loaded with data**, to save trial capacity
+- There are **no automatic checks on each commit yet** (CI). That's the next step
 - The project runs on a **free Fabric trial**
 
 ---
 
 ## Coming next
 
-- **Step 8:** a deployment pipeline that moves the work from a "development" workspace to a "production" workspace, and a copy of this project on GitHub
+- **Step 9 (CI):** an Azure DevOps pipeline that runs automatically on every commit, scanning for secrets and checking the notebook code before anything is promoted to Prod
 
 ---
 
